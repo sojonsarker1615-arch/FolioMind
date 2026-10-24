@@ -1,0 +1,261 @@
+// ==============================================================================
+// FolioMind — Prisma Database Schema
+// ==============================================================================
+// Database: PostgreSQL (Neon / Supabase / AWS RDS compatible)
+// ORM: Prisma 6.x
+// Documentation: https://www.prisma.io/docs
+// ==============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ------------------------------------------------------------------------------
+// Enums
+// ------------------------------------------------------------------------------
+
+enum DocumentProcessingStatus {
+  PENDING     // Uploaded, awaiting queue/processing
+  PROCESSING  // Parsing, chunking, or embedding in progress
+  READY       // Extracted, indexed in vector DB, ready for chat
+  FAILED      // Processing encountered an unrecoverable error
+}
+
+enum MessageRole {
+  SYSTEM
+  USER
+  ASSISTANT
+}
+
+enum SubscriptionPlan {
+  FREE
+  PRO
+  ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  INACTIVE
+  ACTIVE
+  TRIALING
+  PAST_DUE
+  CANCELED
+  UNPAID
+}
+
+enum UsageType {
+  QUESTIONS_ASKED
+  DOCUMENTS_UPLOADED
+  STORAGE_BYTES
+}
+
+// ------------------------------------------------------------------------------
+// Models
+// ------------------------------------------------------------------------------
+
+/// Application user mapped from Clerk authentication
+model User {
+  id        String   @id @default(cuid())
+  clerkId   String   @unique /// Unique subject/user ID provided by Clerk (user_...)
+  email     String?  @unique
+  name      String?
+  imageUrl  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  documents     Document[]
+  conversations Conversation[]
+  usageRecords  UsageRecord[]
+  subscription  Subscription?
+
+  @@index([clerkId])
+  @@index([email])
+  @@map("users")
+}
+
+/// Ingested PDF document entity
+model Document {
+  id              String                   @id @default(cuid())
+  userId          String
+  fileName        String                   /// Original filename (e.g. Q3_Report.pdf)
+  displayName     String?                  /// Optional custom user label
+  mimeType        String                   @default("application/pdf")
+  fileSize        Int                      /// File size in bytes
+  storageKey      String?                  /// S3 / UploadThing storage key or object URL (Phase 4)
+  status          DocumentProcessingStatus @default(PENDING)
+  pageCount       Int?                     /// Extracted total pages
+  extractedChunks Int?                     @default(0) /// Total text chunks extracted
+  embeddedChunks  Int?                     @default(0) /// Total vector embeddings generated and stored (Phase 6)
+  summary         String?                  @db.Text /// AI or structural summary of the file
+  errorMessage    String?                  @db.Text /// Error explanation if status is FAILED
+  metadata        Json?                    /// Extensible processing metadata
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  user          User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversations ConversationDocument[]
+  pages         DocumentPage[]
+  chunks        DocumentChunk[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("documents")
+}
+
+/// Extracted full page text from ingested PDF document (Phase 5)
+model DocumentPage {
+  id         String   @id @default(cuid())
+  documentId String
+  pageNumber Int      /// 1-indexed page number (1, 2, 3...)
+  text       String   @db.Text /// Cleaned extracted raw page text
+  charCount  Int      @default(0)
+  wordCount  Int      @default(0)
+  metadata   Json?    /// Per-page extraction metadata
+  createdAt  DateTime @default(now())
+
+  // Relationships
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, pageNumber])
+  @@index([documentId])
+  @@map("document_pages")
+}
+
+/// Deterministically partitioned text segment preserving page provenance (Phase 5 & 6)
+model DocumentChunk {
+  id         String                       @id @default(cuid())
+  documentId String
+  chunkIndex Int                          /// 0-indexed sequence order (0, 1, 2...)
+  content    String                       @db.Text /// Text content of this chunk
+  startPage  Int                          /// Starting page number (1-indexed)
+  endPage    Int                          /// Ending page number (1-indexed)
+  charCount  Int                          @default(0)
+  tokenCount Int?                         /// Approximate token count
+  isEmbedded Boolean                      @default(false) /// Whether vector embedding has been generated (Phase 6)
+  embedding  Unsupported("vector(1536)")? /// pgvector 1536-dimensional vector embedding (Phase 6)
+  metadata   Json?                        /// Provenance metadata: page references, boundaries
+  createdAt  DateTime                     @default(now())
+
+  // Relationships
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, chunkIndex])
+  @@index([documentId])
+  @@index([startPage, endPage])
+  @@index([isEmbedded])
+  @@map("document_chunks")
+}
+
+/// Chat inquiry session tied to one or more documents
+model Conversation {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String?  @default("New Conversation")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  user      User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  Message[]
+  documents ConversationDocument[]
+
+  @@index([userId])
+  @@index([updatedAt])
+  @@map("conversations")
+}
+
+/// Individual prompt or completion within a conversation
+model Message {
+  id             String      @id @default(cuid())
+  conversationId String
+  role           MessageRole
+  content        String      @db.Text
+  metadata       Json?       /// Citations, token usage, confidence scores, source page references
+  createdAt      DateTime    @default(now())
+
+  // Relationships
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@index([createdAt])
+  @@map("messages")
+}
+
+/// Join table associating conversations with source documents
+model ConversationDocument {
+  id             String   @id @default(cuid())
+  conversationId String
+  documentId     String
+  assignedAt     DateTime @default(now())
+
+  // Relationships
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  document     Document     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, documentId])
+  @@index([conversationId])
+  @@index([documentId])
+  @@map("conversation_documents")
+}
+
+/// Historical consumption record for tracking quotas and rate limits
+model UsageRecord {
+  id        String    @id @default(cuid())
+  userId    String
+  usageType UsageType
+  quantity  Int       @default(1)
+  period    String?   /// Accounting period (e.g. "2026-10")
+  metadata  Json?     /// Contextual metadata (documentId, queryId, etc.)
+  createdAt DateTime  @default(now())
+
+  // Relationships
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([period])
+  @@index([createdAt])
+  @@map("usage_records")
+}
+
+/// SaaS subscription tier and entitlement lifecycle
+model Subscription {
+  id                     String             @id @default(cuid())
+  userId                 String             @unique
+  provider               String             @default("stripe") /// "stripe", "manual", etc.
+  externalSubscriptionId String?            @unique /// Stripe Subscription ID (sub_...)
+  externalCustomerId     String?            @unique /// Stripe Customer ID (cus_...)
+  externalPriceId        String?            /// Stripe Price ID (price_...)
+  plan                   SubscriptionPlan   @default(FREE)
+  status                 SubscriptionStatus @default(INACTIVE)
+  currentPeriodStart     DateTime?
+  currentPeriodEnd       DateTime?
+  cancelAtPeriodEnd      Boolean            @default(false)
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  // Relationships
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([externalSubscriptionId])
+  @@index([status])
+  @@map("subscriptions")
+}
+
+/// Webhook event deduplication record to ensure idempotent Stripe event processing (Phase 9 — Layer B)
+model StripeEvent {
+  id        String   @id /// Stripe event ID (evt_...)
+  type      String   /// Event type (e.g. customer.subscription.updated)
+  createdAt DateTime @default(now())
+
+  @@map("stripe_events")
+}
