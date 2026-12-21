@@ -888,129 +888,108 @@
 
 ---
 
-## Proposed Future Feature Roadmap
+## Proposed Future Feature Roadmap (Canonical Order — Synced with `MASTER_BLUEPRINT.md` Section 11)
 
-> **Specification Reference:** Full individual specifications, service architecture, and schemas are defined in [FEATURE_BLUEPRINT.md](file:///c:/Users/Sojon%20Sarker/Desktop/docuchat-ai/FEATURE_BLUEPRINT.md).  
-> **Status:** Proposed & Planned (Implementation will proceed only after Phase 11 completion and explicit approval).
+> **Authoritative Blueprint:** See [MASTER_BLUEPRINT.md](file:///c:/Users/Sojon%20Sarker/Desktop/docuchat-ai/MASTER_BLUEPRINT.md) Section 11 for the single source of truth (canonical `NEXT_IMPLEMENTATION_PLAN.md` Phase 12–20 ordering).  
+> **Companion Specs:** [FEATURE_BLUEPRINT.md](file:///c:/Users/Sojon%20Sarker/Desktop/docuchat-ai/FEATURE_BLUEPRINT.md) and [ADVANCED_FEATURE_ROADMAP.md](file:///c:/Users/Sojon%20Sarker/Desktop/docuchat-ai/ADVANCED_FEATURE_ROADMAP.md).  
+> **Status:** Proposed & Planned (Implementation will proceed only after Phase 11 live deployment verification and explicit approval).
 
-### Stage 1: Automation Foundation & Results Library (Proposed Phase 12)
+### Stage 1: Automation Foundation & Results Hub (Proposed Phase 12)
 - [ ] **Task 12.1 — Result Persistence & Versioning Data Model (`WRK-07`, `WRK-08`, `WRK-23`)**
   - **Feature IDs:** `WRK-07`, `WRK-08`, `WRK-23`
   - **Priority:** P0
   - **Status:** Planned
   - **Dependencies:** Phase 3, Phase 8
-  - **Acceptance Criteria:** Add `AutomationResult` and `ResultVersion` Prisma models; implement CRUD library at `/api/automation/results`; verify tenant-isolated user ownership; allow users to revisit and edit past generated outputs.
+  - **Acceptance Criteria:** Add `AutomationResult` and `ResultVersion` Prisma models; implement CRUD library at `/api/automation/results` and `/results` UI; verify tenant-isolated user ownership; allow users to revisit and edit past generated outputs.
 - [ ] **Task 12.2 — Centralized Prompt & Feature Registry (`WRK-02`, `WRK-25`, `S-10`)**
   - **Feature IDs:** `WRK-02`, `WRK-25`
   - **Priority:** P1
   - **Status:** Planned
   - **Dependencies:** Phase 7, Phase 8
   - **Acceptance Criteria:** Implement `PromptTemplate` model; expose `/api/templates` endpoint; allow users to create and invoke customized prompt templates via slash-commands.
-- [ ] **Task 12.3 — Universal Document Summarization Suite (`DOC-01`, `DOC-02`, `DOC-10`)**
-  - **Feature IDs:** `DOC-01`, `DOC-02`, `DOC-10`
-  - **Priority:** P0
-  - **Status:** Planned
-  - **Dependencies:** Task 12.1, S-07
-  - **Acceptance Criteria:** Generate Executive Summary, Detailed Section Notes, and Key Entity Cards from any uploaded PDF with verified page citations stored in `AutomationResult`.
 
 ---
 
-### Stage 2: Student & Education Intelligence Engine (Proposed Phase 13)
-- [ ] **Task 13.1 — Automated Quiz & MCQ Generator (`STU-04`, `STU-05`, `S-11`)**
-  - **Feature IDs:** `STU-04`, `STU-05`
+### Stage 2: Parameterized Summarizer & Structured Zod Extractor (Proposed Phase 13)
+- [ ] **Task 13.1 — Universal Document Summarization Suite (`DOC-01`, `DOC-02`, `DOC-10`, `S-07`)**
+  - **Feature IDs:** `DOC-01`, `DOC-02`, `DOC-10`
+  - **Priority:** P0
+  - **Status:** Planned
+  - **Dependencies:** Task 12.1, Task 12.2, S-07
+  - **Acceptance Criteria:** Build reusable parameterized summarization engine generating Executive Summary, Detailed Section Notes, and Key Entity Cards from any uploaded PDF with verified page citations stored in `AutomationResult` (reusable across Office, Business, Legal, Medical, Research, Dev, and Finance templates).
+- [ ] **Task 13.2 — Structured Zod Extraction Engine & Domain Guardrails (`S-11`, `OFF-01`, `OFF-02`, `OFF-09`, `BIZ-13`)**
+  - **Feature IDs:** `OFF-01`, `OFF-02`, `OFF-09`, `BIZ-13`
   - **Priority:** P0
   - **Status:** Planned
   - **Dependencies:** Task 12.1, S-11
+  - **Acceptance Criteria:** Parse meeting transcripts into executive summaries; extract structured action item tables (Assignee, Deadline, Priority) validated with Zod; transform policy PDFs or raw workflow notes into numbered SOP runbooks with scope, prerequisites, and RACI responsibilities.
+- [ ] **Task 13.3 — Invoice, Receipt & Financial Structured Extractor (`BIZ-04`, `BIZ-05`, `FIN-01`)**
+  - **Feature IDs:** `BIZ-04`, `BIZ-05`, `FIN-01`
+  - **Priority:** P0
+  - **Status:** Planned
+  - **Dependencies:** S-02, S-11
+  - **Acceptance Criteria:** Extract vendor, invoice number, line items, tax, and total from invoices/receipts with mathematical checksum validation (`Sum + Tax == Total`); export to structured JSON and CSV; display financial review disclaimer.
+- [ ] **Task 13.4 — Professional Domain Extractors: Research, Legal & HR (`RES-01`, `RES-03`, `RES-07`, `LEG-01`, `LEG-02`, `LEG-05`, `HR-01`, `HR-02`)**
+  - **Feature IDs:** `RES-01`, `RES-03`, `RES-07`, `LEG-01`, `LEG-02`, `LEG-05`, `HR-01`, `HR-02`
+  - **Priority:** P0
+  - **Status:** Planned
+  - **Dependencies:** Task 12.1, S-07, S-11
+  - **Acceptance Criteria:** Extract research questions, sample sizes, control variables, and statistical findings without hallucinating citations (PRISMA evidence matrices); isolate critical contract covenants, indemnity, and liability caps verbatim with risk flags and legal disclaimer; extract standardized candidate profiles from CVs and JD competencies with human-in-the-loop disclaimer. *(Multi-doc comparisons `LEG-03`, `RES-02`, and `HR-03` follow in Phase 15.)*
+
+---
+
+### Stage 3: Student & Education Assessment Engine (Proposed Phase 14)
+- [ ] **Task 14.1 — Automated Quiz & MCQ Generator (`STU-04`, `STU-05`, `S-11`)**
+  - **Feature IDs:** `STU-04`, `STU-05`
+  - **Priority:** P0
+  - **Status:** Planned
+  - **Dependencies:** Task 12.1, Task 13.2, S-11
   - **Acceptance Criteria:** Generate 10–25 multiple-choice questions validated with Zod JSON schema; produce separate, verifiable Answer Key with source page citations; render interactive test simulator in UI.
-- [ ] **Task 13.2 — Digital Flashcards Generator (`STU-08`)**
+- [ ] **Task 14.2 — Digital Flashcards Generator (`STU-08`)**
   - **Feature IDs:** `STU-08`
   - **Priority:** P0
   - **Status:** Planned
   - **Dependencies:** Task 12.1, S-11
   - **Acceptance Criteria:** Extract key term/concept pairs into interactive front/back flashcard deck UI; support CSV/Anki format export; link cards to source document pages.
-- [ ] **Task 13.3 — Teacher Lesson Plan & Rubric Generator (`TCH-01`, `TCH-09`)**
+- [ ] **Task 14.3 — Teacher Lesson Plan & Rubric Generator (`TCH-01`, `TCH-09`)**
   - **Feature IDs:** `TCH-01`, `TCH-09`
   - **Priority:** P1
   - **Status:** Planned
-  - **Dependencies:** Task 12.1, S-07
-  - **Acceptance Criteria:** Generate 45/90-minute structured pedagogical lesson plans; produce 4-tier analytic assessment rubrics; exportable to Microsoft Word (`.docx`).
+  - **Dependencies:** Task 12.1, Task 13.1, S-07
+  - **Acceptance Criteria:** Generate 45/90-minute structured pedagogical lesson plans; produce 4-tier analytic assessment rubrics; exportable to Microsoft Word (`.docx`) once Phase 17 is complete.
 
 ---
 
-### Stage 3: Office Productivity & Business Synthesis (Proposed Phase 14)
-- [ ] **Task 14.1 — Meeting Minutes & Action Item Extractor (`OFF-01`, `OFF-02`)**
-  - **Feature IDs:** `OFF-01`, `OFF-02`
-  - **Priority:** P0
-  - **Status:** Planned
-  - **Dependencies:** Task 12.1, S-11
-  - **Acceptance Criteria:** Parse meeting transcripts into executive summaries; extract structured action item tables with Assignee, Deadline, and Priority; render checkable action items in UI.
-- [ ] **Task 14.2 — Standard Operating Procedure (SOP) Generator (`OFF-09`, `BIZ-13`)**
-  - **Feature IDs:** `OFF-09`, `BIZ-13`
-  - **Priority:** P1
-  - **Status:** Planned
-  - **Dependencies:** Task 12.1, S-07
-  - **Acceptance Criteria:** Transform policy PDFs or raw workflow notes into standardized, numbered procedural runbooks with scope, prerequisites, and RACI responsibilities.
-- [ ] **Task 14.3 — Invoice & Receipt Structured Extractor (`BIZ-04`, `BIZ-05`, `FIN-01`)**
-  - **Feature IDs:** `BIZ-04`, `BIZ-05`, `FIN-01`
-  - **Priority:** P0
-  - **Status:** Planned
-  - **Dependencies:** S-02, S-11
-  - **Acceptance Criteria:** Extract vendor, invoice number, line items, tax, and total from invoices/receipts with mathematical checksum validation (Sum + Tax == Total); export to structured JSON and CSV.
-
----
-
-### Stage 4: Specialized Professional Intelligence (Proposed Phase 15)
-- [ ] **Task 15.1 — Academic Literature & Methodology Extractor (`RES-01`, `RES-03`, `RES-07`)**
-  - **Feature IDs:** `RES-01`, `RES-03`, `RES-07`
-  - **Priority:** P0
-  - **Status:** Planned
-  - **Dependencies:** Task 12.1, S-07
-  - **Acceptance Criteria:** Extract research questions, sample sizes, control variables, and statistical findings without hallucinating citations; build PRISMA-compliant evidence matrices.
-- [ ] **Task 15.2 — Contract Summary & Clause Risk Flagging (`LEG-01`, `LEG-02`, `LEG-05`)**
-  - **Feature IDs:** `LEG-01`, `LEG-02`, `LEG-05`
-  - **Priority:** P0
-  - **Status:** Planned
-  - **Dependencies:** Task 12.1, S-07
-  - **Acceptance Criteria:** Isolate critical covenants, indemnity, and liability caps verbatim; highlight one-sided or high-risk clauses with benchmark severity; enforce mandatory legal informational disclaimer.
-- [ ] **Task 15.3 — Resume Parsing & Candidate Fit Analysis (`HR-01`, `HR-02`, `HR-03`)**
-  - **Feature IDs:** `HR-01`, `HR-02`, `HR-03`
-  - **Priority:** P0
-  - **Status:** Planned
-  - **Dependencies:** Task 12.1, S-11
-  - **Acceptance Criteria:** Extract standardized candidate profiles from CVs; perform side-by-side gap analysis against job descriptions; enforce human-in-the-loop hiring disclaimer.
-
----
-
-### Stage 5: Multi-Document Collections & Comparative Synthesis (Proposed Phase 16)
-- [ ] **Task 16.1 — Document Collections Architecture (`WRK-05`, `WRK-06`, `S-17`)**
+### Stage 4: Multi-Document Collections & Cross-Retrieval (Proposed Phase 15)
+- [ ] **Task 15.1 — Document Collections Architecture (`WRK-05`, `WRK-06`, `S-17`)**
   - **Feature IDs:** `WRK-05`, `WRK-06`
   - **Priority:** P0
   - **Status:** Planned
   - **Dependencies:** Phase 4, Phase 8
-  - **Acceptance Criteria:** Implement `DocumentCollection` and join table models; expose `/api/collections` endpoints; allow users to curate folders of documents for shared analysis.
-- [ ] **Task 16.2 — Multi-Document Cross-Retrieval & Diff Engine (`DOC-06`, `DOC-07`, `S-08`)**
-  - **Feature IDs:** `DOC-06`, `DOC-07`, `DOC-12`, `LEG-03`, `RES-02`
+  - **Acceptance Criteria:** Implement `DocumentCollection` and join table models; expose `/api/collections` endpoints; allow users to curate folders of documents and switch active documents in chat header.
+- [ ] **Task 15.2 — Multi-Document Cross-Retrieval, Diff & Fit Analysis (`DOC-06`, `DOC-07`, `DOC-12`, `LEG-03`, `RES-02`, `HR-03`, `S-08`)**
+  - **Feature IDs:** `DOC-06`, `DOC-07`, `DOC-12`, `LEG-03`, `RES-02`, `HR-03`
   - **Priority:** P1
   - **Status:** Planned
-  - **Dependencies:** Task 16.1, S-08
-  - **Acceptance Criteria:** Execute semantic search across multiple authorized document IDs; generate side-by-side document comparison matrices with multi-file citations (`[Doc A, Page 3]`).
+  - **Dependencies:** Task 15.1, Task 13.4, S-08
+  - **Acceptance Criteria:** Execute semantic search across multiple authorized document IDs; generate side-by-side comparison matrices, contract redline diffs, and CV-to-JD gap analysis with multi-file citations (`[Doc A, Page 3]`) and HR human-in-the-loop disclaimer.
 
 ---
 
-### Stage 6: Computer Vision, Table Extraction & Production OCR (Proposed Phase 17)
-- [ ] **Task 17.1 — Scanned PDF Optical Character Recognition Engine (`DOC-14`, `S-03`)**
+### Stage 5: Computer Vision, Table Extraction, OCR & Split-Pane Viewer (Proposed Phase 16)
+- [ ] **Task 16.1 — Scanned PDF Optical Character Recognition Engine (`DOC-14`, `S-03`)**
   - **Feature IDs:** `DOC-14`, `S-03`
   - **Priority:** P0
   - **Status:** Planned
   - **Dependencies:** Phase 5, Phase 6
   - **Acceptance Criteria:** Detect image-only/scanned PDFs lacking text layer; extract searchable text via evaluated OCR engine (Tesseract.js / Cloud Vision / Gemini Vision); maintain page boundaries.
-- [ ] **Task 17.2 — Complex Table & Tabular Data Extractor (`DOC-09`)**
+- [ ] **Task 16.2 — Complex Table & Tabular Data Extractor (`DOC-09`)**
   - **Feature IDs:** `DOC-09`
   - **Priority:** P0
   - **Status:** Planned
-  - **Dependencies:** Task 17.1, S-11
+  - **Dependencies:** Task 16.1, S-11
   - **Acceptance Criteria:** Parse complex multi-row, multi-column tables from PDFs into structured CSV and interactive editable tables without column drift.
-- [ ] **Task 17.3 — Interactive Split-Pane PDF Reference Viewer (`DOC-24`)**
+- [ ] **Task 16.3 — Interactive Split-Pane PDF Reference Viewer (`DOC-24`)**
   - **Feature IDs:** `DOC-24`
   - **Priority:** P1
   - **Status:** Planned
@@ -1019,14 +998,30 @@
 
 ---
 
+### Stage 6: Multi-Format Export Hub (Proposed Phase 17)
+- [ ] **Task 17.1 — High-Fidelity Multi-Format Export Engine (`WRK-09`, `WRK-10`, `WRK-11`, `WRK-12`, `S-15`)**
+  - **Feature IDs:** `WRK-09`, `WRK-10`, `WRK-11`, `WRK-12`
+  - **Priority:** P0
+  - **Status:** Planned
+  - **Dependencies:** Task 12.1, S-15
+  - **Acceptance Criteria:** Install `docx` library; export generated automation results and chat transcripts to `.docx`, `.md`, `.csv`, and `.json` with proper headings, formatted tables, and inline citation footnotes.
+- [ ] **Task 17.2 — GDPR/CCPA Account Data Archive Export (`SEC-10`)**
+  - **Feature IDs:** `SEC-10`
+  - **Priority:** P1
+  - **Status:** Planned
+  - **Dependencies:** Phase 4, Phase 8, Task 12.1, Task 17.1
+  - **Acceptance Criteria:** Allow users to request and download a complete ZIP archive of their account data, uploaded files, and historical conversation/automation records.
+
+---
+
 ### Stage 7: Reusable Workflow Builder & Background Batch Queue (Proposed Phase 18)
 - [ ] **Task 18.1 — Multi-Step Workflow Engine (`WRK-03`, `WRK-04`, `WRK-20`, `S-09`)**
   - **Feature IDs:** `WRK-03`, `WRK-04`, `WRK-20`
   - **Priority:** P1
   - **Status:** Planned
-  - **Dependencies:** Task 12.1, Task 16.1
-  - **Acceptance Criteria:** Implement `WorkflowRecipe` model and execution runner; allow users to chain automated steps (e.g. Ingest -> Summarize -> Generate Quiz -> Export DOCX) in a single run.
-- [ ] **Task 18.2 — Background Task Worker & Resilient Batch Queue (`WRK-14`, `WRK-16`, `S-12`, `S-13`)**
+  - **Dependencies:** Task 12.1, Task 15.1
+  - **Acceptance Criteria:** Implement `WorkflowRecipe` and `WorkflowRun` models and execution runner; allow users to chain automated steps (e.g. Ingest -> Summarize -> Generate Quiz -> Export DOCX) in a single run.
+- [ ] **Task 18.2 — Background Task Worker & Resilient Batch Queue (`WRK-14`, `WRK-16`, `WRK-22`, `S-12`, `S-13`)**
   - **Feature IDs:** `WRK-14`, `WRK-16`, `WRK-22`
   - **Priority:** P1
   - **Status:** Planned
@@ -1035,19 +1030,13 @@
 
 ---
 
-### Stage 8: Multi-Format Export Hub & Multilingual Parity (Proposed Phase 19)
-- [ ] **Task 19.1 — High-Fidelity Microsoft Word (`.docx`) Export Engine (`WRK-09`, `WRK-10`, `S-15`)**
-  - **Feature IDs:** `WRK-09`, `WRK-10`, `WRK-11`, `WRK-12`
-  - **Priority:** P0
-  - **Status:** Planned
-  - **Dependencies:** Task 12.1, S-15
-  - **Acceptance Criteria:** Export generated automation results and chat transcripts to `.docx`, `.md`, and `.json` with proper headings, formatted tables, and inline citation footnotes.
-- [ ] **Task 19.2 — Comprehensive Bengali (Bangla) & Multilingual Synthesis (`DOC-15`, `STU-03`, `WRK-18`)**
+### Stage 8: Multilingual Parity & Bengali (Bangla) Synthesis (Proposed Phase 19)
+- [ ] **Task 19.1 — Comprehensive Bengali (Bangla) & Multilingual Synthesis (`DOC-15`, `STU-03`, `WRK-18`)**
   - **Feature IDs:** `DOC-15`, `STU-03`, `WRK-18`
   - **Priority:** P1
   - **Status:** Planned
-  - **Dependencies:** Phase 7, Task 12.1
-  - **Acceptance Criteria:** Enable cross-lingual Q&A (e.g. asking in Bengali against English PDFs); provide natural Bengali pedagogical explanations with preserved technical glossary terms.
+  - **Dependencies:** Phase 7, Task 12.1, Task 13.1
+  - **Acceptance Criteria:** Enable cross-lingual Q&A (e.g. asking in Bengali against English PDFs); provide natural Bengali pedagogical explanations with preserved technical glossary terms and formal language selector UI.
 
 ---
 
@@ -1058,18 +1047,145 @@
   - **Status:** Planned
   - **Dependencies:** Phase 2, Phase 10
   - **Acceptance Criteria:** Record all authentication, permission changes, exports, and document deletions in an immutable database audit log without storing sensitive PII or document text.
-- [ ] **Task 20.2 — GDPR/CCPA Account Data Archive Export (`SEC-10`)**
-  - **Feature IDs:** `SEC-10`
+- [ ] **Task 20.2 — Distributed Rate Limiting & CI Security Hardening (`SEC-05`, `SEC-22`, `SEC-25`, `SEC-27`)**
+  - **Feature IDs:** `SEC-05`, `SEC-22`, `SEC-25`, `SEC-27`
   - **Priority:** P1
   - **Status:** Planned
-  - **Dependencies:** Phase 4, Phase 8, Task 12.1
-  - **Acceptance Criteria:** Allow users to request and download a complete ZIP archive of their account data, uploaded files, and historical conversation/automation records.
+  - **Dependencies:** Phase 10, Phase 11
+  - **Acceptance Criteria:** Replace in-memory rate limiter with Redis/Upstash for multi-instance production; configure automated CI dependency CVE scanning (Dependabot/`npm audit`); document and verify Neon PITR backup restore drill.
 - [ ] **Task 20.3 — Automated Document Retention & Expiration Policy (`SEC-24`)**
   - **Feature IDs:** `SEC-24`
   - **Priority:** P2
   - **Status:** Planned
-  - **Dependencies:** Phase 4, Phase 8, S-12
+  - **Dependencies:** Phase 4, Phase 8, Task 18.2
   - **Acceptance Criteria:** Configurable auto-purge rules (e.g. delete documents older than 30/90 days) ensuring complete cascade deletion across S3, PostgreSQL, and pgvector.
+
+---
+
+## Future Work: The 18 Advanced Features Roadmap (`ADV-01` to `ADV-18`)
+
+The following tasks specify the planned future execution for all **18 Advanced Features**, organized into 5 progressive stages. None of these features are currently implemented in the application code; they represent the post-Phase 11 development roadmap.
+
+For the definitive architectural specification, data models, and acceptance criteria, see:
+👉 [ADVANCED_FEATURE_ROADMAP.md](file:///c:/Users/Sojon%20Sarker/Desktop/docuchat-ai/ADVANCED_FEATURE_ROADMAP.md)
+
+### Advanced Stage 1: Core Document Intelligence & Viewing
+- [ ] **Task ADV-03 — Evidence Verification Engine (`ADV-03`, `DOC-24`, `S-07`)**
+  - **Feature ID:** `ADV-03`
+  - **Priority:** P0
+  - **Status:** Partially Implemented (CitationModal active; split-pane PDF canvas pending)
+  - **Dependencies:** Phase 7, Phase 8, `DOC-05`, `DOC-24`
+  - **Acceptance Criteria:** Dual-pane split-screen PDF page rendering canvas; clicking inline citation tags smoothly scrolls the PDF viewer directly to the verified source page; verbatim substring matching highlights evidence.
+- [ ] **Task ADV-10 — Advanced Multilingual Intelligence (`ADV-10`, `DOC-15`, `STU-03`, `WRK-18`)**
+  - **Feature ID:** `ADV-10`
+  - **Priority:** P1
+  - **Status:** Partially Implemented (Gemini multilingual chat active; formal switcher pending)
+  - **Dependencies:** Phase 7, `DOC-05`, `DOC-15`
+  - **Acceptance Criteria:** Cross-lingual semantic vector retrieval (ask in Bengali, retrieve from English PDF); formal response language selector; domain technical terms preserved in parentheses.
+
+### Advanced Stage 2: Multimodal Ingestion & Computer Vision
+- [ ] **Task ADV-04 — Multimodal PDF Intelligence (`ADV-04`, `DOC-09`, `DOC-14`, `S-03`)**
+  - **Feature ID:** `ADV-04`
+  - **Priority:** P0
+  - **Status:** Planned
+  - **Dependencies:** Phase 5, Phase 6, `DOC-14`, `S-03`
+  - **Acceptance Criteria:** High-accuracy OCR for scanned image PDFs (Tesseract / Cloud Vision / Gemini Vision); complex table coordinate extraction to CSV without column drift; visual chart/diagram reasoning.
+- [ ] **Task ADV-16 — Intelligent Form & Data Entry Automation (`ADV-16`, `DOC-09`, `DOC-23`, `HR-01`)**
+  - **Feature ID:** `ADV-16`
+  - **Priority:** P1
+  - **Status:** Planned
+  - **Dependencies:** Task ADV-04, `S-11`, `HR-01`, `FIN-01`
+  - **Acceptance Criteria:** Detect form field boundaries; extract key-value pairs from tax/intake documents; side-by-side human review canvas with low-confidence (<80%) amber alerts; export to JSON.
+
+### Advanced Stage 3: Workflow & Agent Orchestration
+- [ ] **Task ADV-01 — AI Agent & Multi-Step Automation (`ADV-01`, `WRK-03`, `WRK-14`, `S-09`)**
+  - **Feature ID:** `ADV-01`
+  - **Priority:** P0
+  - **Status:** Partially Implemented (Single-turn RAG active; multi-step DAG agent pending)
+  - **Dependencies:** Phase 7, Phase 8, `WRK-03`, `S-09`, `S-12`
+  - **Acceptance Criteria:** Decompose complex goals into DAG sub-tasks; execute tools sequentially; display step execution timeline; pause for human confirmation before sensitive actions.
+- [ ] **Task ADV-08 — AI Cost, Quality & Security Control Center (`ADV-08`, `SEC-05`, `WRK-13`, `S-16`)**
+  - **Feature ID:** `ADV-08`
+  - **Priority:** P0
+  - **Status:** Partially Implemented (Usage & quota tracking active; telemetry pending)
+  - **Dependencies:** Phase 9, Phase 10, `WRK-13`, `S-16`, `S-19`
+  - **Acceptance Criteria:** Real-time token and USD cost metering per model; latency telemetry (P50/P95); security anomaly tripwires (rate limit spikes, injection alerts); budget threshold warnings.
+- [ ] **Task ADV-11 — AI Document & Report Generator (`ADV-11`, `DOC-02`, `OFF-06`, `WRK-10`, `S-15`)**
+  - **Feature ID:** `ADV-11`
+  - **Priority:** P1
+  - **Status:** UI Only / Generic RAG (Suggested prompt chips active; compiler pending)
+  - **Dependencies:** Phase 7, `DOC-01`, `DOC-02`, `WRK-10`, `S-15`
+  - **Acceptance Criteria:** Compiles structured 5+ page reports with TOC, data tables, callouts, and citation footnotes; exports cleanly to valid editable `.docx` and styled `.pdf`.
+- [ ] **Task ADV-14 — Personal Knowledge Memory (`ADV-14`, `WRK-02`, `SEC-01`, `S-10`)**
+  - **Feature ID:** `ADV-14`
+  - **Priority:** P2
+  - **Status:** Planned
+  - **Dependencies:** Phase 2, Phase 8, `WRK-02`, `S-10`
+  - **Acceptance Criteria:** Persistent user memory store; remembers custom instructions and project context across sessions; dedicated Memory Management settings UI; 100% user-deletable.
+
+### Advanced Stage 4: Advanced Intelligence & Synthesizer
+- [ ] **Task ADV-02 — Cross-Document Knowledge Graph (`ADV-02`, `DOC-19`, `WRK-06`, `S-08`)**
+  - **Feature ID:** `ADV-02`
+  - **Priority:** P1
+  - **Status:** Planned
+  - **Dependencies:** Phase 6, Phase 8, `DOC-19`, `WRK-06`, `S-08`
+  - **Acceptance Criteria:** Extract named entities and relationship triples across document collections; render interactive 2D/3D force-directed knowledge graph; clicking edge displays source page citation.
+- [ ] **Task ADV-05 — Document Version Intelligence (`ADV-05`, `DOC-07`, `LEG-03`, `DEV-13`)**
+  - **Feature ID:** `ADV-05`
+  - **Priority:** P1
+  - **Status:** Planned
+  - **Dependencies:** Phase 5, Phase 8, `DOC-07`, `S-08`
+  - **Acceptance Criteria:** Semantic redline diff between two document revisions (green additions, red strikethrough deletions); substantive liability change categorization; numerical alteration audit.
+- [ ] **Task ADV-09 — Voice AI & Audio Document Assistant (`ADV-09`, `DOC-05`, `S-06`, `S-07`)**
+  - **Feature ID:** `ADV-09`
+  - **Priority:** P2
+  - **Status:** Planned
+  - **Dependencies:** Phase 7, `DOC-05`, `S-06`
+  - **Acceptance Criteria:** Browser Web Speech / Whisper speech-to-text; neural audio streaming with verbalized page citations; downloadable MP3 audio summaries with playback speed controls.
+- [ ] **Task ADV-13 — Web Research & External Knowledge Integration (`ADV-13`, `DOC-05`, `DOC-08`)**
+  - **Feature ID:** `ADV-13`
+  - **Priority:** P1
+  - **Status:** Planned
+  - **Dependencies:** Phase 7, `DOC-05`, `DOC-08`, `S-07`
+  - **Acceptance Criteria:** Dual-source synthesis combining PDF evidence with web search; color-coded source badges ([PDF] in green vs. [Web] in blue); zero proprietary document text leaked in search queries.
+- [ ] **Task ADV-17 — Anomaly & Inconsistency Detection (`ADV-17`, `DOC-11`, `LEG-09`, `FIN-01`)**
+  - **Feature ID:** `ADV-17`
+  - **Priority:** P1
+  - **Status:** UI Only / Generic RAG (Risk prompt chips active; automated engine pending)
+  - **Dependencies:** Phase 7, `DOC-11`, `FIN-01`, `S-07`, `S-11`
+  - **Acceptance Criteria:** Mathematical checksum validation (`Subtotal + Tax == Total`); chronological date contradiction finder; cross-clause contradiction detector; severity-rated audit report.
+
+### Advanced Stage 5: Collaboration, Marketplace & Platform Expansion
+- [ ] **Task ADV-06 — Automation Marketplace (`ADV-06`, `WRK-02`, `WRK-04`, `WRK-29`)**
+  - **Feature ID:** `ADV-06`
+  - **Priority:** P2
+  - **Status:** UI / Mock Only (14 static category wrappers active)
+  - **Dependencies:** Task ADV-01, `WRK-02`, `WRK-04`, `S-14`
+  - **Acceptance Criteria:** Community workflow template catalog; one-click clone recipe into personal workspace; parameter preview with estimated token cost; creator ratings and reviews.
+- [ ] **Task ADV-07 — Team Workspace & Collaboration (`ADV-07`, `SEC-01`, `SEC-02`, `WRK-05`)**
+  - **Feature ID:** `ADV-07`
+  - **Priority:** P1
+  - **Status:** Planned
+  - **Dependencies:** Phase 2, Phase 8, `WRK-05`, `WRK-06`, `S-17`
+  - **Acceptance Criteria:** Organization accounts with RBAC (Admin, Member, Viewer); shared document binders; collaborative real-time chat threads; in-document highlight comments.
+- [ ] **Task ADV-12 — Scheduled & Event-Triggered Automation (`ADV-12`, `WRK-03`, `WRK-28`, `SEC-24`)**
+  - **Feature ID:** `ADV-12`
+  - **Priority:** P2
+  - **Status:** Planned
+  - **Dependencies:** Task ADV-01, `WRK-14`, `WRK-28`, `S-12`
+  - **Acceptance Criteria:** Recurring cron execution (Daily/Weekly/Monthly); upload event triggers (`ON_DOCUMENT_UPLOAD`); automated workflow runs without user presence; in-app alerts.
+- [ ] **Task ADV-15 — Visual Workflow Builder (`ADV-15`, `WRK-03`, `WRK-20`, `WRK-30`)**
+  - **Feature ID:** `ADV-15`
+  - **Priority:** P2
+  - **Status:** Planned
+  - **Dependencies:** Task ADV-01, `WRK-03`, `WRK-20`, `S-09`
+  - **Acceptance Criteria:** Interactive node graph canvas (React Flow); drag-and-drop triggers, extractors, transformers, and exporters; connection type validation; dry-run simulation mode.
+- [ ] **Task ADV-18 — External App & API Integration Hub (`ADV-18`, `SEC-01`, `SEC-16`, `WRK-09`)**
+  - **Feature ID:** `ADV-18`
+  - **Priority:** P2
+  - **Status:** Planned
+  - **Dependencies:** Phase 2, Phase 10, `WRK-09`, `S-15`, `S-19`
+  - **Acceptance Criteria:** OAuth2 connectors (Google Drive, Notion, Slack); HMAC-SHA256 signed outgoing webhooks; public REST API gateway (`/api/v1/*`) with hashed API keys.
 
 ---
 

@@ -1,128 +1,159 @@
 # FolioMind
 
-> An AI-powered PDF document assistant enabling users to upload documents, ask natural language questions, and receive evidence-based answers with verified page citations.
+> An AI-powered PDF document assistant enabling users to upload PDFs, ask natural-language questions, receive streamed evidence-grounded answers with page citations, and manage documents and conversations inside a tenant-isolated SaaS workspace.
+
+> **Project Status:** **Phases 1–10 Implemented & Verified** (local codebase & test suites) · **Phase 11 Partially Prepared** (`vercel.json` and `DEPLOYMENT.md` created; live production deployment and smoke tests have **not** yet been verified).
 
 ---
 
-## Overview
+## Documentation Hub
 
-FolioMind is built with **Next.js 15 (App Router)**, **TypeScript**, **Tailwind CSS**, and **shadcn/ui**. It provides a clean, premium SaaS user interface for document-grounded artificial intelligence.
+| Document | Role |
+| :--- | :--- |
+| **[`MASTER_BLUEPRINT.md`](./MASTER_BLUEPRINT.md)** | Authoritative single source of truth: vision, architecture rules, verified constants, 11 core phases, 263 feature IDs, and canonical Phase 12–20 roadmap |
+| **[`TASKS.md`](./TASKS.md)** | Live execution checklist synced to `MASTER_BLUEPRINT.md` |
+| **[`DEPLOYMENT.md`](./DEPLOYMENT.md)** | Operational guide for Vercel deployment, environment variables, migrations, and post-deploy verification |
+| **[`ADVANCED_FEATURE_ROADMAP.md`](./ADVANCED_FEATURE_ROADMAP.md)** | Detailed specifications for the 18 planned Advanced Features (`ADV-01`–`ADV-18`) |
 
-### Current Status: Phase 1, Phase 2, Phase 3, Phase 4 & Phase 5 Complete
-- **Phase 1:** Complete frontend application foundation with responsive layouts, 6 routes, working client navigation, realistic demo data, simulated PDF ingestion, and interactive page citation previews.
-- **Phase 2:** Authentication, OAuth, and server-enforced access control via Clerk (`@clerk/nextjs` v7), edge middleware route protection, dedicated `/sign-in` and `/sign-up` pages, and server-side authorization utilities.
-- **Phase 3:** Relational database architecture with PostgreSQL and Prisma 6 (`prisma@6.4.1`), normalized data models (`User`, `Document`, `Conversation`, `Message`, `ConversationDocument`, `UsageRecord`, `Subscription`), singleton database client, and Clerk-to-database user synchronization.
-- **Phase 4:** PDF upload and private object storage with S3-compatible cloud storage (Neon Object Storage / AWS S3), server-side magic byte binary verification (`%PDF-`), user partition isolation, Prisma document metadata persistence, secure presigned download links, and live document library management.
-- **Phase 5:** Page-aware PDF text extraction (`unpdf`), deterministic text chunking with page provenance, PostgreSQL persistence (`document_pages` and `document_chunks`), idempotent processing pipeline, and chunk inspection modal.
+---
+
+## Current Technology Stack
+
+- **Frontend:** Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, shadcn/ui, Lucide icons
+- **Authentication:** Clerk (`@clerk/nextjs`) with Edge middleware protection and lazy PostgreSQL user sync
+- **Database & Vector Store:** Neon PostgreSQL + Prisma 6 ORM + `pgvector` (1536-dim column, HNSW cosine similarity index)
+- **Private Object Storage:** Neon S3-compatible Object Storage (`@aws-sdk/client-s3` & presigner; **1-hour / 3600s** presigned URLs)
+- **PDF Processing:** `unpdf` (page-aware pure JS text extraction) + deterministic chunking (`1,000` chars / `200` overlap)
+- **AI & Embeddings:** Google Gemini via `@google/genai`
+  - **Chat (default):** `gemini-3.5-flash` (fallback: `gemini-3.5-flash-lite` → `gemini-flash-lite-latest`)
+  - **Embeddings:** `gemini-embedding-001` (1536-dim MRL, L2-normalized, batch max `20`)
+- **Streaming:** Native Server-Sent Events (SSE) on `POST /api/chat`
+- **Billing & Quotas:** Stripe (`stripe` SDK) Checkout, Billing Portal, HMAC-signed webhooks with idempotent `StripeEvent` deduplication, and atomic `SELECT ... FOR UPDATE` quota enforcement
+- **Security Controls:** CSP, HSTS, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `%PDF-` magic-byte checks, tenant-scoped SQL/vector queries, prompt-injection separation, secret/error redaction, and in-memory sliding-window rate limiting
+- **Hosting Config:** Vercel (`vercel.json` present; live production deployment pending)
+
+---
+
+## Architecture Summary
+
+```text
+Browser (Next.js 15 App Router + React 19 + Tailwind + shadcn/ui)
+        │
+        ├── Clerk Auth Middleware (src/middleware.ts)
+        ├── Protected Pages (/dashboard, /documents, /chat, /settings)
+        └── API Routes (src/app/api/* — 15 handlers)
+                ├── Neon PostgreSQL + Prisma 6 + pgvector (HNSW cosine index)
+                ├── Private Neon S3-Compatible Storage (users/{userId}/...)
+                ├── Google Gemini API (embeddings + SSE streaming RAG chat)
+                └── Stripe API (Checkout, Billing Portal, signed webhooks)
+```
+
+- **Prisma Models (10):** `User`, `Document`, `DocumentPage`, `DocumentChunk`, `Conversation`, `Message`, `ConversationDocument`, `UsageRecord`, `Subscription`, `StripeEvent`.
+- **Upload & Plan Defaults:** `10 MB` max per file on Free tier (`10` files / `50 MB` per batch); Free (`20` docs, `50 MB` storage, `100` questions/mo), Pro (`100` docs, `1 GB` storage, `1,000` questions/mo, `100 MB` file), Enterprise (`10,000` docs, `100 GB` storage, `100,000` questions/mo, `500 MB` file).
+- **Rate Limits (in-memory, per minute):** Chat `20`, Upload `15`, Process `10`, Search `30`, Billing `10`.
 
 ---
 
 ## Implemented Routes
 
-| Route | View | Description |
+### UI Pages
+| Route | Access | Description |
 | :--- | :--- | :--- |
-| `/` | **Landing Page** | Public marketing page with hero, interactive product citation preview, 6 feature cards, 3-step workflow, pricing preview, and dynamic auth state. |
-| `/sign-in` | **Sign In** | Clerk authentication sign-in page with email/password and Google/GitHub OAuth. |
-| `/sign-up` | **Sign Up** | Clerk authentication sign-up page with FolioMind design system branding. |
-| `/dashboard` | **Workspace Dashboard** | Protected route: metrics summary, recent documents, recent conversations, quick upload/chat actions, and quota indicators. |
-| `/documents` | **Document Library** | Protected route: document search, status filters (All, Ready, Pending, Processing, Failed), list & grid views, multi-selection, PDF upload, Process/Retry triggers, and chunk inspection modal. |
-| `/chat` | **PDF Chat Workspace** | Protected route: conversation threads, source document switcher, message composer, suggested questions, and assistant responses with clickable citations. |
-| `/pricing` | **Plans & Pricing** | Public route: monthly/annual billing toggle (20% discount), plan cards, full feature comparison matrix, and FAQ accordion. |
-| `/settings` | **Settings** | Protected route: Profile synced with Clerk, Preferences, Appearance, Notifications, Security (active sessions & sign out), and Subscription. |
+| `/` | Public | Marketing landing page with interactive citation preview |
+| `/pricing` | Public | Plan comparison, monthly/annual toggle, FAQ, upgrade flow |
+| `/sign-in`, `/sign-up` | Public | Clerk authentication routes |
+| `/dashboard` | Protected | Metrics overview, recent documents/conversations, quota indicators |
+| `/documents` | Protected | PDF upload, status filters, list/grid views, Process/Retry, chunk & search modals |
+| `/chat` | Protected | Persistent threads, streaming RAG answers, clickable citations, 14 category prompt personas |
+| `/settings` | Protected | Profile, preferences, appearance, notifications, security, subscription |
 
-### API Routes
-
-| Endpoint | Method | Description |
+### API Routes (15 Handlers)
+| Endpoint | Method(s) | Purpose |
 | :--- | :--- | :--- |
-| `/api/documents` | `GET` | Retrieves all documents owned by the authenticated user. |
-| `/api/documents` | `POST` | Validates, uploads PDF to private S3 bucket, and persists record in PostgreSQL. |
-| `/api/documents/[id]` | `GET` | Retrieves document metadata with strict ownership verification. |
-| `/api/documents/[id]` | `DELETE` | Deletes document from both S3 object storage and PostgreSQL database. |
-| `/api/documents/[id]/download` | `GET` | Generates a 1-hour presigned URL for secure download/preview. |
-| `/api/documents/[id]/process` | `POST` | Triggers server-side PDF text extraction and deterministic chunking. |
-| `/api/documents/[id]/chunks` | `GET` | Retrieves all text chunks and page provenance metadata for a document. |
-| `/api/documents/[id]/pages` | `GET` | Retrieves all raw page-by-page text records for a document. |
+| `/api/chat` | `POST` | Streaming (SSE) & sync grounded RAG chat with atomic quota reservation |
+| `/api/conversations` | `GET`, `POST` | List and create conversations |
+| `/api/conversations/[conversationId]` | `GET`, `PATCH`, `DELETE` | Read history, rename/switch document, or delete thread |
+| `/api/documents` | `GET`, `POST` | List documents; validate and upload PDF(s) to private S3 |
+| `/api/documents/[id]` | `GET`, `DELETE` | Get metadata or cascade-delete document (S3 + DB + vectors) |
+| `/api/documents/[id]/chunks` | `GET` | Retrieve chunks and page provenance |
+| `/api/documents/[id]/download` | `GET` | Generate 1-hour (`3600s`) presigned download URL |
+| `/api/documents/[id]/pages` | `GET` | Retrieve raw 1-indexed page text |
+| `/api/documents/[id]/process` | `POST` | Extract text (`unpdf`), chunk, and generate embeddings |
+| `/api/documents/search` | `POST` | Tenant-isolated `pgvector` semantic similarity search |
+| `/api/search` | `POST` | Alias re-exporting `/api/documents/search` |
+| `/api/stripe/checkout` | `POST` | Create Stripe Checkout session |
+| `/api/stripe/portal` | `POST` | Create Stripe Customer Billing Portal session |
+| `/api/stripe/webhook` | `POST` | Verify Stripe signature and sync subscriptions idempotently |
+| `/api/usage` | `GET` | Return current tier usage summary and limits |
 
 ---
 
-## Getting Started
- 
- ### Prerequisites
- - Node.js 18+ (tested with Node.js v22 LTS)
- - npm 9+
- 
-+### Environment Configuration
-+Copy `.env.example` to `.env.local` and add your Clerk credentials:
-+
-+```bash
-+cp .env.example .env.local
-+```
-+
-+Required variables:
-+```env
-+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
-+CLERK_SECRET_KEY=sk_test_...
-+NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
-+NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
-+NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL=/dashboard
-+NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL=/dashboard
-+```
-+
-+> **Note:** To enable Google & GitHub OAuth sign-in, activate the providers in your Clerk Dashboard under **Configure > Social Connections**.
-+
- ### Installation & Run
- 
- ```bash
- # Clone or navigate to the project directory
- cd foliomind
- 
- # Install dependencies
- npm install
- 
- # Start the Next.js development server
- npm run dev
- 
- # Open in your browser
- http://localhost:3000
- ```
- 
- ### Verification & Database Commands
- 
- ```bash
- # Run TypeScript type check
- npm run typecheck
- 
- # Run production build
- npm run build
+## Implementation Status & Known Limitations
 
- # Validate Prisma schema
- npm run db:validate
+### What Is Implemented & Verified (Phases 1–10)
+- Auth, protected routes, tenant isolation, and ownership enforcement
+- Private S3 PDF upload/download, `%PDF-` validation, cleanup on failure
+- Page-aware text extraction (`unpdf`), deterministic chunking, `pgvector` HNSW search
+- Streaming Gemini RAG chat with multi-turn context (last 6 turns) and page citations
+- Persistent conversation CRUD, auto-titling, interrupted stream capture, cascade deletion
+- Atomic usage quotas, Stripe Checkout/Portal/Webhooks (test/code verified)
+- Security headers, secret/error redaction, and automated verification scripts (`verify-phase8.ts`, `verify-phase9-quotas.ts`, `verify-phase9-billing.ts`, `verify-phase10-security.ts`)
 
- # Generate Prisma Client types
- npm run db:generate
+### Incomplete Features & Deployment Limitations
+- **Phase 11 (Production Launch) Not Yet Verified:** Live Vercel deployment, production credentials, custom domain, live Stripe webhooks, and end-to-end production smoke tests are still pending.
+- **No OCR:** Scanned or image-only PDFs emit quality warnings; text is not extracted (`DOC-14`).
+- **14 Categories Are UI Prompt Wrappers:** Selecting a category in `/chat` updates UI styling, disclaimers, and 4 suggested prompt chips; all queries route to generic `POST /api/chat` with no category-specific backend endpoints or Zod schemas.
+- **Single-Document Chat UI:** The database schema supports `ConversationDocument`, but the chat workspace currently scopes each thread to one active document.
+- **In-Memory Rate Limiter:** `src/lib/rate-limiter.ts` stores counters in process memory; distributed Redis/Upstash is required for multi-instance serverless deployments (`SEC-05`).
+- **Pending Future Work:** Phases 12–20 (Results Hub, Summarizer/Zod Extractor, Education tools, Multi-Doc Diff, OCR/Tables, DOCX/CSV/JSON Export, Workflow Builder, Multilingual Parity, Enterprise Audit Ledger) and the 18 Advanced Features (`ADV-01`–`ADV-18`) are **planned**, not implemented.
+- **Mock Embeddings Fallback:** When `GEMINI_API_KEY` is omitted or `MOCK_EMBEDDINGS="true"`, deterministic mock vectors are used for local/offline development only.
 
- # Push schema to configured PostgreSQL database
- npm run db:push
+---
 
- # Run database migrations
- npm run db:migrate
+## Local Setup
 
- # Open Prisma Studio GUI
- npm run db:studio
- ```
- 
- ---
- 
- ## Architectural Roadmap
- 
- - **Phase 1 (Completed):** Project Foundation & UI/UX
- - **Phase 2 (Completed):** Authentication, OAuth & Access Control (Clerk)
- - **Phase 3 (Completed):** Relational Database Architecture (PostgreSQL & Prisma)
- - **Phase 4 (Pending):** PDF Storage (UploadThing / AWS S3)
- - **Phase 5:** PDF Processing Pipeline (LangChain / PDF Parser / OpenAI Embeddings)
- - **Phase 6:** Vector Database & Retrieval (Pinecone)
- - **Phase 7:** AI Chat & RAG Engine (Vercel AI SDK)
- - **Phase 8:** Persistent Conversations & Workspace
- - **Phase 9:** Usage Limits & Stripe Subscriptions
- - **Phase 10:** Security, Automated Testing & QA
- - **Phase 11:** Production Deployment & Launch (Vercel)
+### Prerequisites
+- Node.js 18+ (tested with Node.js 22 LTS)
+- npm 9+
+- PostgreSQL database with `pgvector` enabled (e.g., Neon)
+- Clerk application credentials
+- S3-compatible private storage bucket (e.g., Neon Object Storage, AWS S3, Cloudflare R2)
+
+### Installation
+
+```bash
+npm install
+cp .env.example .env.local
+# Fill in your credentials in .env.local (never commit .env.local)
+npm run db:generate
+npm run db:push
+npm run dev
+```
+
+Open `http://localhost:3000` in your browser.
+
+### Environment Variables
+
+See [`.env.example`](./.env.example) for the complete template with placeholders. Do **not** commit real keys or secrets.
+
+- **Clerk Auth:** `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `NEXT_PUBLIC_CLERK_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_SIGN_UP_URL`, `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL`, `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL`
+- **Database:** `DATABASE_URL` (pooled), `DIRECT_URL` (direct)
+- **Storage:** `S3_BUCKET_NAME`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3` *(optional for AWS S3)*, `MAX_FILE_SIZE_MB` *(default: `10`)*
+- **Processing:** `MAX_PAGE_COUNT`, `CHUNK_SIZE_CHARS`, `CHUNK_OVERLAP_CHARS`
+- **Google Gemini:** `GEMINI_API_KEY`, `GEMINI_EMBEDDING_MODEL` *(default: `gemini-embedding-001`)*, `GEMINI_CHAT_MODEL` *(default: `gemini-3.5-flash`)*, `MOCK_EMBEDDINGS` *(optional dev flag)*
+- **Stripe Billing:** `NEXT_PUBLIC_APP_URL`, `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_PRO_MONTHLY`, `STRIPE_PRICE_PRO_ANNUAL`
+
+### Useful Commands
+
+```bash
+npm run typecheck      # Strict TypeScript check
+npm run lint           # Next.js ESLint check
+npm run build          # Production build check
+npm run db:validate    # Validate Prisma schema
+npm run db:generate    # Regenerate Prisma Client
+npm run db:push        # Push schema to database
+npm run db:migrate     # Run Prisma migrations (dev)
+npm run db:studio      # Open Prisma Studio
+```
+
+For production deployment steps, consult [`DEPLOYMENT.md`](./DEPLOYMENT.md).

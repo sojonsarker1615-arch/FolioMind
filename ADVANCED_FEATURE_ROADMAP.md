@@ -1,7 +1,8 @@
 # FolioMind — The 18 Advanced Features Architecture & Implementation Roadmap
 
-> **Document Version:** 1.0.0  
-> **Date of Specification:** October 28, 2026  
+> **Document Version:** 1.1.0  
+> **Date of Specification:** October 28, 2026 *(synced to verified codebase constants Dec 22, 2026)*  
+> **Authoritative Master Blueprint:** [MASTER_BLUEPRINT.md](file:///c:/Users/Sojon%20Sarker/Desktop/docuchat-ai/MASTER_BLUEPRINT.md)  
 > **Author:** Senior Software Architect, QA Lead & Application Security Auditor  
 > **Status:** Planning & Architectural Specification (No Application Code Modified)  
 > **Scope:** Defines the complete architecture, data models, engine requirements, and 5-stage staged implementation roadmap for all 18 Advanced Features (`ADV-01` through `ADV-18`).
@@ -17,7 +18,7 @@ The **18 Advanced Features** expand FolioMind from an evidence-grounded PDF ques
 2. **Strict Evidence Provenance:** Features that generate summaries, reports, or data entries must always maintain strict citation anchors (`[Page X]`) pointing to source PDF pages.
 3. **Multi-Tenant Isolation:** All operations, knowledge graphs, vector memories, and automated jobs are strictly partitioned by `userId` or approved `workspaceId`.
 4. **Human-in-the-Loop Governance:** Autonomous agents and form entry automations must request explicit user approval before executing consequential mutations or sending external data.
-5. **No ID Conflicts:** Features are uniquely identified using the dedicated prefix `ADV-01` through `ADV-18`, leaving all 246 existing category feature IDs (`STU-01` to `SEC-28`) and shared platform service IDs (`S-01` to `S-20`) untouched.
+5. **No ID Conflicts:** Features are uniquely identified using the dedicated prefix `ADV-01` through `ADV-18`, leaving all 245 existing category feature IDs (`STU-01` to `SEC-28`) and shared platform service IDs (`S-01` to `S-20`) untouched.
 
 ---
 
@@ -379,7 +380,7 @@ The **18 Advanced Features** expand FolioMind from an evidence-grounded PDF ques
 - **Dependencies on Other Features:** `DOC-01`, `DOC-02`, `OFF-06`, `WRK-09`, `WRK-10`, `S-14`, `S-15`.
 - **Security, Privacy & Permission Requirements:**
   - Generated reports stored privately in user's tenant storage.
-  - Downloads served via time-limited (15-minute) presigned S3 URLs.
+  - Downloads served via time-limited (1-hour / 3600s) presigned S3 URLs.
 - **Current Implementation Status:** **UI Only / Generic RAG**
   - *Existing:* Suggested prompt chips request report generation in chat.
   - *Missing:* Dedicated report layout compiler, `docx` library integration, and multi-format export center.

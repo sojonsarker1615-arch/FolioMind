@@ -7,7 +7,8 @@ A secure, scalable, AI-powered platform that enables users to upload PDF documen
 The application must preserve document privacy, enforce user-level access control, handle failures safely, and provide a reliable experience from PDF upload to AI-generated answers.
 
 > [!NOTE]
-> **Long-Term Feature Roadmap & Expansion:** For the comprehensive 231-feature inventory across 14 professional domains, shared platform services architecture, and post-Phase 11 roadmap, see the companion blueprint: [FEATURE_BLUEPRINT.md](file:///c:/Users/Sojon%20Sarker/Desktop/docuchat-ai/FEATURE_BLUEPRINT.md).
+> **Authoritative Master Blueprint:** [MASTER_BLUEPRINT.md](file:///c:/Users/Sojon%20Sarker/Desktop/docuchat-ai/MASTER_BLUEPRINT.md) is the single source of truth consolidating this document, `FEATURE_BLUEPRINT.md`, `ADVANCED_FEATURE_ROADMAP.md`, and verified codebase constants (**245** category feature IDs + **18** Advanced Features = **263** total).  
+> **Long-Term Feature Roadmap & Expansion:** See [FEATURE_BLUEPRINT.md](file:///c:/Users/Sojon%20Sarker/Desktop/docuchat-ai/FEATURE_BLUEPRINT.md) and [ADVANCED_FEATURE_ROADMAP.md](file:///c:/Users/Sojon%20Sarker/Desktop/docuchat-ai/ADVANCED_FEATURE_ROADMAP.md).
 
 ## Architecture Decisions
 
@@ -28,8 +29,8 @@ This section reflects the architecture currently implemented in FolioMind. Exist
 - **AI Chat:** Google Gemini using the configured `@google/genai` SDK.
 - **RAG Pipeline:** Server-side retrieval, evidence-grounded prompting, Gemini answer generation, and page citations.
 - **Streaming:** Vercel AI SDK or another compatible streaming implementation supported by the existing Gemini integration.
-- **Payments:** Stripe, to be implemented in Phase 9.
-- **Hosting:** Vercel, to be implemented in Phase 11.
+- **Payments:** Stripe (code & tests verified; live production launch pending Phase 11).
+- **Hosting:** Vercel (`vercel.json` configured; live deployment pending Phase 11).
 - **Background Processing:** Use the existing processing architecture; introduce a background-job service only if required by actual workload and deployment constraints.
 
 ### Architecture Rules
@@ -251,13 +252,7 @@ Persistent conversation storage, conversation CRUD APIs, and restoring saved con
 
 **Deliverable:** A functional RAG chatbot that streams grounded Gemini answers with verified page citations.
 
-**Status:** Implemented but not fully verified according to the latest audit.
-
-**Known remaining work from the audit:**
-- Real-time token streaming.
-- Multi-turn conversation context.
-
-Re-verify these items against the actual code before implementing them. Do not assume they remain incomplete if newer changes have already addressed them.
+**Status:** Completed and verified (real-time SSE streaming and multi-turn conversation history active in `src/lib/rag.ts` and `src/app/api/chat/route.ts`).
 
 ## Phase 8 — Persistent Conversations & Document Management
 
@@ -322,9 +317,7 @@ Phase 8 implements persistent storage and workspace management. Do not redesign 
 
 **Deliverable:** A subscription system with reliable billing and enforceable usage limits.
 
-**Status:** Partially completed according to the latest audit.
-
-**Known remaining work from the audit:** Stripe Checkout, webhook handling, billing portal, and hard quota enforcement.
+**Status:** Completed and verified in code & test suites (`verify-phase9-quotas.ts`: 28/28, `verify-phase9-billing.ts`: 20/20); live Stripe production credentials & webhook verification pending Phase 11 launch.
 
 ## Phase 10 — Security, Testing & Quality Assurance
 
@@ -352,9 +345,7 @@ Phase 8 implements persistent storage and workspace management. Do not redesign 
 
 **Deliverable:** A tested application with hardened security and documented operational limitations.
 
-**Status:** Partially completed according to the latest audit.
-
-**Known remaining work from the audit:** Standard test-runner integration, application-level rate limiting, and production security headers.
+**Status:** Completed and verified in code & test suites (`verify-phase10-security.ts`: 45/45; CSP/HSTS headers, in-memory rate limiting, secret/error redaction active). *Remaining hardening for multi-instance production:* distributed Redis/Upstash rate limiting (`SEC-05`) and automated CI/Dependabot CVE scanning (`SEC-22`).
 
 ## Phase 11 — Deployment & Production Launch
 
@@ -389,9 +380,7 @@ Phase 8 implements persistent storage and workspace management. Do not redesign 
 
 **Deliverable:** A deployed FolioMind application with verified production integrations.
 
-**Status:** Not started according to the latest audit.
-
-**Known remaining work from the audit:** Vercel deployment, production environment variables, custom domain, and production monitoring.
+**Status:** Partially prepared / live deployment not yet verified (`vercel.json` and `DEPLOYMENT.md` created; live Vercel deployment, production credentials, custom domain, live Stripe webhooks, and end-to-end production smoke tests remain pending user action).
 
 ---
 
@@ -435,16 +424,16 @@ This section records deliberate differences between the original proposed archit
 
 | Component | Original proposal | Current architecture |
 |---|---|---|
-| AI provider | OpenAI | Google Gemini |
-| Embeddings | OpenAI embeddings | `gemini-embedding-001` |
+| AI provider | OpenAI | Google Gemini (`gemini-3.5-flash` default; fallback `gemini-3.5-flash-lite` → `gemini-flash-lite-latest`) |
+| Embeddings | OpenAI embeddings | `gemini-embedding-001` (1536-dim MRL) |
 | Vector database | Pinecone | Neon PostgreSQL + `pgvector` |
 | Vector index | Pinecone index | PostgreSQL HNSW cosine index |
-| PDF storage | UploadThing or AWS S3 | Neon S3-compatible Object Storage |
+| PDF storage | UploadThing or AWS S3 | Neon S3-compatible Object Storage (`3600s` / 1-hour presigned URLs, `10 MB` free-tier per file) |
 | PDF extraction | PDF parser or LangChain | `unpdf` |
 | ORM | Prisma | Prisma |
 | Authentication | Clerk | Clerk |
-| Hosting | Vercel | Vercel planned; production deployment pending |
-| Payments | Stripe | Stripe integration pending |
+| Hosting | Vercel | Vercel (`vercel.json` configured; live deployment pending) |
+| Payments | Stripe | Stripe (code & tests verified; live production launch pending) |
 
 These are intentional implementation differences, not instructions to migrate back to the original proposal.
 
@@ -456,5 +445,14 @@ Future work must follow the current architecture unless a change is explicitly a
 
 The foundational 11 phases in this document establish the core FolioMind platform, from UI/UX and Clerk authentication through PDF processing, pgvector semantic RAG, conversation persistence, Stripe subscriptions, and Vercel production deployment.
 
-For the comprehensive long-term product expansion roadmap (Phases 12 through 20)—covering 231 individual features across Students, Teachers, Office, Business, Research, Legal, Developers, Freelancers, HR, Healthcare, Finance, Document Intelligence, AI Workspace, and Enterprise Security—see:
-👉 [FEATURE_BLUEPRINT.md](file:///c:/Users/Sojon%20Sarker/Desktop/docuchat-ai/FEATURE_BLUEPRINT.md)
+### 1. The 14 Multi-Category Domain Blueprint
+For the comprehensive **245-feature** inventory across 14 professional domains (Categories A through N: Student, Teacher, Office, Business, Research, Legal, Developer, Freelancer, HR, Healthcare, Finance, Universal Document Intelligence, AI Automation Workspace, and Security Governance), see:
+👉 [FEATURE_BLUEPRINT.md](file:///c:/Users/Sojon%20Sarker/Desktop/docuchat-ai/FEATURE_BLUEPRINT.md) *(consolidated into [MASTER_BLUEPRINT.md](file:///c:/Users/Sojon%20Sarker/Desktop/docuchat-ai/MASTER_BLUEPRINT.md))*
+
+### 2. The 18 Advanced Features Roadmap (`ADV-01` to `ADV-18`)
+For the architectural specification, data models, engine requirements, and 5-stage staged implementation roadmap for the 18 enterprise-grade advanced features:
+- **Original 8 Advanced Features:** AI Agent & Multi-Step Automation (`ADV-01`), Cross-Document Knowledge Graph (`ADV-02`), Evidence Verification Engine (`ADV-03`), Multimodal PDF Intelligence (`ADV-04`), Document Version Intelligence (`ADV-05`), Automation Marketplace (`ADV-06`), Team Workspace & Collaboration (`ADV-07`), and AI Cost, Quality & Security Control Center (`ADV-08`).
+- **10 Additional Advanced Features:** Voice AI & Audio Assistant (`ADV-09`), Advanced Multilingual Intelligence (`ADV-10`), AI Document & Report Generator (`ADV-11`), Scheduled & Event-Triggered Automation (`ADV-12`), Web Research Integration (`ADV-13`), Personal Knowledge Memory (`ADV-14`), Visual Workflow Builder (`ADV-15`), Intelligent Form & Data Entry Automation (`ADV-16`), Anomaly & Inconsistency Detection (`ADV-17`), and External App & API Integration Hub (`ADV-18`).
+
+See the dedicated architectural blueprint:
+👉 [ADVANCED_FEATURE_ROADMAP.md](file:///c:/Users/Sojon%20Sarker/Desktop/docuchat-ai/ADVANCED_FEATURE_ROADMAP.md)
